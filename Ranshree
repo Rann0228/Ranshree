@@ -1,0 +1,82 @@
+from pathlib import Path
+import zipfile
+
+root = Path("/mnt/data/RANSHREE_Premium_Fashion")
+root.mkdir(exist_ok=True)
+
+style = """
+body{margin:0;font-family:Segoe UI,sans-serif;background:#0a0a0a;color:#fff}
+header{position:sticky;top:0;background:#000;padding:18px 5%;display:flex;justify-content:space-between;align-items:center}
+.logo{color:#d4af37;font-size:32px;font-weight:bold}
+nav a{color:white;text-decoration:none;margin:0 12px}
+.hero{height:80vh;display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.6)),url('https://images.unsplash.com/photo-1441986300917-64674bd600d8');background-size:cover}
+.btn{background:#d4af37;color:black;padding:12px 22px;text-decoration:none;border-radius:30px}
+.section{padding:60px 5%}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.card{background:#151515;padding:20px;border:1px solid #d4af37;border-radius:14px}
+input,textarea,select{width:100%;padding:10px;margin:8px 0}
+button{background:#d4af37;border:none;padding:10px 16px;cursor:pointer}
+footer{text-align:center;padding:30px;background:#000}
+"""
+(root/"style.css").write_text(style)
+
+js = """
+let cart=[];
+function addToCart(name,price){
+cart.push({name,price});
+localStorage.setItem('cart',JSON.stringify(cart));
+alert(name+' added to cart');
+}
+window.onload=()=>{
+cart=JSON.parse(localStorage.getItem('cart')||'[]');
+let c=document.getElementById('cartItems');
+if(c){
+let total=0;
+c.innerHTML=cart.map(x=>{total+=x.price; return `<li>${x.name} - ₹${x.price}</li>`}).join('');
+document.getElementById('total').innerText='₹'+total;
+}
+}
+"""
+(root/"script.js").write_text(js)
+
+index = """
+<!DOCTYPE html><html><head><title>RANSHREE</title><link rel='stylesheet' href='style.css'></head>
+<body>
+<header><div class='logo'>RANSHREE</div><nav><a href='index.html'>Home</a><a href='shop.html'>Shop</a><a href='cart.html'>Cart</a><a href='about.html'>About</a><a href='contact.html'>Contact</a></nav></header>
+<section class='hero'><div><h1>Luxury Fashion House</h1><p>Premium Clothing for Men & Women</p><a class='btn' href='shop.html'>Explore Collection</a></div></section>
+<section class='section'><h2>Fashion Types</h2><div class='grid'><div class='card'>Trendy</div><div class='card'>Vintage</div><div class='card'>Luxury</div><div class='card'>Streetwear</div><div class='card'>Formal</div><div class='card'>Casual</div></div></section>
+<section class='section'><h2>Why RANSHREE?</h2><div class='grid'><div class='card'>Premium Quality</div><div class='card'>Luxury Packaging</div><div class='card'>Fast Delivery</div><div class='card'>Easy Returns</div></div></section>
+<footer>© 2026 RANSHREE Fashion</footer></body></html>
+"""
+(root/"index.html").write_text(index)
+
+shop = """
+<!DOCTYPE html><html><head><title>Shop</title><link rel='stylesheet' href='style.css'><script src='script.js'></script></head>
+<body><header><div class='logo'>RANSHREE</div></header>
+<section class='section'><h1>Luxury Collection</h1><div class='grid'>
+<div class='card'><h3>Luxury Coat</h3><p>₹6999 | ★★★★★</p><button onclick="addToCart('Luxury Coat',6999)">Add</button></div>
+<div class='card'><h3>Premium Suit</h3><p>₹8999 | ★★★★★</p><button onclick="addToCart('Premium Suit',8999)">Add</button></div>
+<div class='card'><h3>Oversized Tee</h3><p>₹1299 | ★★★★☆</p><button onclick="addToCart('Oversized Tee',1299)">Add</button></div>
+<div class='card'><h3>Designer Dress</h3><p>₹4999 | ★★★★★</p><button onclick="addToCart('Designer Dress',4999)">Add</button></div>
+<div class='card'><h3>Vintage Jacket</h3><p>₹2999</p><button onclick="addToCart('Vintage Jacket',2999)">Add</button></div>
+<div class='card'><h3>Luxury Hoodie</h3><p>₹2499</p><button onclick="addToCart('Luxury Hoodie',2499)">Add</button></div>
+</div></section></body></html>
+"""
+(root/"shop.html").write_text(shop)
+
+cart = """
+<!DOCTYPE html><html><head><link rel='stylesheet' href='style.css'><script src='script.js'></script></head>
+<body><section class='section'><h1>Your Cart</h1><ul id='cartItems'></ul><h2>Total: <span id='total'></span></h2><button>Place Order</button></section></body></html>
+"""
+(root/"cart.html").write_text(cart)
+
+(root/"about.html").write_text("<html><head><link rel='stylesheet' href='style.css'></head><body><section class='section'><h1>About RANSHREE</h1><p>A luxury demo fashion brand focused on premium clothing and timeless style.</p></section></body></html>")
+
+(root/"contact.html").write_text("<html><head><link rel='stylesheet' href='style.css'></head><body><section class='section'><h1>Contact</h1><p>Email: abc@gmail.com</p><p>Instagram: @ranshreeofficial</p><form><input placeholder='Name'><input placeholder='Email'><textarea placeholder='Message'></textarea><button>Send</button></form></section></body></html>")
+
+zip_path="/mnt/data/RANSHREE_Premium_Fashion.zip"
+with zipfile.ZipFile(zip_path,"w") as z:
+    for f in root.iterdir():
+        z.write(f,arcname=f.name)
+
+print(zip_path)
